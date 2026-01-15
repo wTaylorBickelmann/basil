@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(lsof:*)",
+      "Bash(npm run dev:*)",
+      "Bash(node --version)",
+      "Bash(npm install)",
+      "Bash(cat:*)",
+      "Bash(curl:*)",
+      "Bash(python main.py:*)",
+      "Bash(./start)",
+      "Bash(source venv/bin/activate)",
+      "Bash(python:*)"
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+.calendar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background);
+}
+
+.calendar-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-header h1 {
+  font-size: 20px;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.calendar-nav button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  background-color: white;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.calendar-nav button:hover {
+  background-color: var(--surface);
+}
+
+.calendar-grid {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+}
+
+.calendar-timeline {
+  width: 60px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+}
+
+.timeline-header {
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+}
+
+.timeline-hour {
+  height: 60px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.calendar-day-column {
+  flex: 1;
+  min-width: 120px;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+
+.day-header {
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface);
+}
+
+.day-header.today {
+  background-color: var(--primary);
+  color: white;
+}
+
+.day-name {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.day-number {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.day-content {
+  position: relative;
+  height: calc(24 * 60px);
+}
+
+.hour-slot {
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+}
+
+.calendar-event,
+.calendar-block {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.calendar-event {
+  background-color: #E3F2FD;
+  border-left: 3px solid #2196F3;
+}
+
+.calendar-block {
+  background-color: #FFF3E0;
+  border-left: 3px solid var(--primary);
+}
+
+.calendar-block.completed {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.event-title,
+.block-title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+
+set -e
+
+# Colors for output
+GREEN='\033[0;32m'
+BLUE='\033[0;34m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+echo -e "${GREEN}Starting Basil - Personal AI Scheduler${NC}"
+echo ""
+
+# Check for dependencies
+echo -e "${BLUE}Checking dependencies...${NC}"
+
+if ! command -v python3 &> /dev/null; then
+    echo -e "${YELLOW}Python 3 is required but not installed.${NC}"
+    exit 1
+fi
+
+if ! command -v node &> /dev/null; then
+    echo -e "${YELLOW}Node.js is required but not installed.${NC}"
+    exit 1
+fi
+
+# Generate self-signed certificates for local HTTPS if they don't exist
+if [ ! -d "backend/cert" ]; then
+    echo -e "${BLUE}Generating self-signed SSL certificates for local development...${NC}"
+    mkdir -p backend/cert
+    openssl req -x509 -newkey rsa:4096 -nodes -out backend/cert/cert.pem -keyout backend/cert/key.pem -days 365 \
+        -subj "/C=US/ST=State/L=City/O=Basil/CN=localhost" 2>/dev/null
+    echo -e "${GREEN}SSL certificates generated${NC}"
+fi
+
+# Setup backend
+if [ ! -d "backend/venv" ]; then
+    echo -e "${BLUE}Setting up Python virtual environment...${NC}"
+    cd backend
+    python3 -m venv venv
+    source venv/bin/activate
+    pip install -q --upgrade pip
+    pip install -q -r requirements.txt
+    cd ..
+    echo -e "${GREEN}Backend dependencies installed${NC}"
+else
+    echo -e "${GREEN}Backend virtual environment already exists${NC}"
+fi
+
+# Check for .env file
+if [ ! -f "backend/.env" ]; then
+    echo -e "${YELLOW}Warning: backend/.env file not found. Copying from .env.example...${NC}"
+    cp backend/.env.example backend/.env
+    echo -e "${YELLOW}Please edit backend/.env with your API keys before continuing.${NC}"
+    echo -e "${YELLOW}Press Enter when ready...${NC}"
+    read
+fi
+
+# Setup frontend
+if [ ! -d "frontend/node_modules" ]; then
+    echo -e "${BLUE}Installing frontend dependencies...${NC}"
+    cd frontend
+    npm install
+    cd ..
+    echo -e "${GREEN}Frontend dependencies installed${NC}"
+else
+    echo -e "${GREEN}Frontend dependencies already installed${NC}"
+fi
+
+# Create frontend .env if it doesn't exist
+if [ ! -f "frontend/.env" ]; then
+    echo -e "${BLUE}Creating frontend .env file...${NC}"
+    echo "VITE_API_URL=https://localhost:8000" > frontend/.env
+fi
+
+# Kill any existing processes on our ports
+echo -e "${BLUE}Cleaning up existing processes...${NC}"
+lsof -ti:8000 | xargs kill -9 2>/dev/null || true
+lsof -ti:3000 | xargs kill -9 2>/dev/null || true
+
+# Start backend
+echo -e "${BLUE}Starting backend server...${NC}"
+cd backend
+source venv/bin/activate
+python main.py &
+BACKEND_PID=$!
+cd ..
+
+# Wait for backend to start
+sleep 3
+
+# Start frontend
+echo -e "${BLUE}Starting frontend dev server...${NC}"
+cd frontend
+npm run dev &
+FRONTEND_PID=$!
+cd ..
+
+# Wait for frontend to start
+sleep 3
+
+echo ""
+echo -e "${GREEN}=====================================${NC}"
+echo -e "${GREEN}Basil is now running!${NC}"
+echo -e "${GREEN}=====================================${NC}"
+echo ""
+echo -e "Backend:  ${BLUE}https://localhost:8000${NC}"
+echo -e "Frontend: ${BLUE}https://localhost:3000${NC}"
+echo ""
+echo -e "${YELLOW}Note: You'll see SSL warnings in your browser because we're using self-signed certificates.${NC}"
+echo -e "${YELLOW}This is normal for local development. Click 'Advanced' and proceed.${NC}"
+echo ""
+echo -e "Press ${BLUE}Ctrl+C${NC} to stop all servers"
+echo ""
+
+# Cleanup function
+cleanup() {
+    echo ""
+    echo -e "${BLUE}Stopping servers...${NC}"
+    kill $BACKEND_PID 2>/dev/null || true
+    kill $FRONTEND_PID 2>/dev/null || true
+    echo -e "${GREEN}All servers stopped${NC}"
+    exit 0
+}
+
+# Trap Ctrl+C
+trap cleanup INT
+
+# Wait for both processes
+wait
